@@ -1,0 +1,26 @@
+# Generated products and local backups
+/.build/
+/dist/
+*.app/
+*.dSYM/
+*.zip
+/Preview/*
+!/Preview/NotchShelf-v3.gif
+!/Preview/Metrics-v3.png
+!/Preview/Metrics-v3.csv
+!/Preview/Options-v3.png
+
+# Local identity, signing, configuration and diagnostics
+/.notchshelf-bundle-id
+.env
+.env.*
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+*.log
+*.sample
+.DS_Store
+xcuserdata/

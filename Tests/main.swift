@@ -1,0 +1,47 @@
+import CapyBarCore
+import Foundation
+
+notchMotionTests()
+previewTests()
+indicatorKeeperTests()
+accessibilitySetupTests()
+accessibilityTrustTests()
+agentBarTests()
+allowlistTests()
+foldDetectionTests()
+foldedOpenerTests()
+listAccessTests()
+menuBarStallTests()
+menuBarSwitchesTests()
+menuCopyTests()
+missingIconTests()
+scannerTests()
+shownRowsTests()
+switchPlanTests()
+trackedApplicationsTests()
+section("Monitoring and defaults")
+check(Probe.usage([0, 0, 0, 0], [10, 12, 75, 3]) == 0.25, "CPU elapsed ticks")
+check(Probe.usage([0, 0, 0, 0], [0, 0, 0, 0]) == nil, "No sample on zero time")
+check(Probe.usage([UInt32.max, 2, 1, 4], [1, 2, 3, 4]) == 0.5, "Tick counter wrap")
+check(Reading.rate(1_048_576) == "1.0M", "Network MiB units")
+check(Reading.rate(0) == "0B", "Network zero")
+check(Reading.percent(1.2, detail: "").value == "100%", "Usage clamp")
+withTestDefaults { store, prefs in
+  check(!prefs.hideNewApps && !prefs.showsVPNStatus, "Conservative first launch defaults")
+  prefs.appOrder = ["local.demo.C", "local.demo.A", "local.demo.B"]
+  check(Preferences(defaults: store).appOrder == prefs.appOrder, "Panel order persisted")
+}
+#if ISOLATED_TESTS
+  section("Spacing — isolated domain")
+  check(Spacing.current() == Spacing(), "Clean spacing suite")
+  let before = Spacing(space: 10, padding: 12)
+  check(before.commit(), "Independent spacing and padding")
+  check(Spacing(space: 6, padding: 6).commit(), "Compact spacing roundtrip")
+  check(before.commit() && Spacing.current() == before, "Undo preserves different original values")
+  check(Spacing().commit(), "Default removes both overrides")
+#endif
+var probe = Probe()
+check(probe.sample([]).isEmpty, "No measurements when disabled")
+check(probe.sample([.cpu]).keys.count == 1, "Only requested measurements")
+print("\(passed) passed, \(failures) failed")
+exit(failures == 0 ? 0 : 1)
